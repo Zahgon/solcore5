@@ -364,31 +364,14 @@ class DielectricConstantModel(list):
         :param kwargs: The arguments needed to create that oscillator.
         :return:
         """
-        available_models = {'poles': Poles,
-                            'lorentz': Lorentz,
-                            'drude': Drude,
-                            'cauchy': Cauchy,
-                            'gauss': Gauss,
-                            'polysegment': PolySegment}
-
-        assert name in available_models.keys(), 'Error: unknown oscillator model. ' \
-                                                'Valid names are: {}'.format(available_models.keys())
-
-        self.append(available_models[name](**kwargs))
+        pass
 
     def remove_oscillator(self, idx):
         """ Removes an oscillator from the model.
 
         :param idx: The number of the oscillator (starting in 1)
         :return: None"""
-
-        assert 0 < idx <= len(self), 'Error: The available oscillators are:\n {}'.format(self.__repr__())
-
-        print(self[idx - 1])
-        a = input('Do you want to remove this oscillator from the model (Y/n)?')
-
-        if a in 'Yy':
-            self.pop(idx - 1)
+        pass
 
     def dielectric_constants(self, x):
         """ Returns the complex dielectric constant in the form e1 + ie2

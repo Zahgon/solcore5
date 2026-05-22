@@ -159,15 +159,7 @@ def equilibrium_pdd(
         containing a State object with the "Properties" and the "Bandstructure" under
         equilibrium conditions as a function of the position.
     """
-    output = process_structure(junction=junction, T=T, meshpoints=meshpoints, **options)
-    dd.gen = 0
-
-    print("Solving equilibrium...")
-    dd.equilibrium(output_equilibrium, T)  # T added by SBH
-    print("...done!\n")
-
-    output["Bandstructure"] = DumpBandStructure()
-    junction.equilibrium_data = State(**output)
+    pass
 
 
 @register_short_circuit_solver("PDD", reason_to_exclude=reason_to_exclude)
@@ -198,27 +190,7 @@ def short_circuit_pdd(
         output_sc (int, optional): If the ouput of the shortcirctuit calculation process
             should be shown. Defaults to 1.
     """
-
-    equilibrium_pdd(junction, **options)
-
-    _, ph = light_source.spectrum(x=wavelength, output_units="photon_flux_per_m")
-
-    z = junction.equilibrium_data["Bandstructure"]["x"]
-    absorption = junction.absorbed if hasattr(junction, "absorbed") else lambda x: 0
-    abs_profile = CalculateAbsorptionProfile(z, wavelength, absorption)
-
-    dd.set_generation(abs_profile)
-    dd.gen = 1
-
-    dd.illumination(ph)
-    dd.lightsc(output_sc, options['T'], 1)  # options['T'] added by SBH
-    print("...done!\n")
-
-    output = {
-        "Bandstructure": DumpBandStructure(),
-        "Optics": {"wavelengths": wavelength},
-    }
-    junction.short_circuit_data = State(**output)
+    pass
 
 
 def calculate_iv(
@@ -244,14 +216,7 @@ def calculate_iv(
         Returns a dictionary with the "Bandstructure" at the last voltage point in the
         calculation (a dictionary itself) and the "IV" data (another dictionary).
     """
-    vstep = vlimit / abs(vlimit) * abs(vstep)
-    if light_iv:
-        short_circuit_pdd(junction, **options)
-    else:
-        equilibrium_pdd(junction, **options)
-
-    dd.runiv(vlimit, vstep, options['T'], output_iv, 0)  # options['T'] added by SBH
-    return {"Bandstructure": DumpBandStructure(), "IV": DumpIV()}
+    pass
 
 
 @register_iv_solver("PDD", reason_to_exclude=reason_to_exclude)
@@ -293,60 +258,7 @@ def iv_pdd(
         This is in addition to the attributes added by the equilibrium and the short
         circuit calculations, as relevant. See the description of those functions.
     """
-
-    if np.max(internal_voltages) <= 0:
-        internal_voltages = np.append(internal_voltages, 0.01)
-
-    junction.voltage = internal_voltages
-    R_shunt = min(junction.R_shunt, 1e14) if hasattr(junction, "R_shunt") else 1e14
-
-    # Find the appropriate voltage limits
-    min_bandgap = find_minimum_bandgap(junction)
-    p_on_n = True if junction[0].material.Na >= junction[0].material.Nd else False
-    vmax, vmin = find_voltage_limits(
-        min_bandgap, max(junction.voltage), min(junction.voltage), p_on_n, options['T']
-        # SBH: options['T'], originally was just T
-    )
-    vstep = junction.voltage[1] - junction.voltage[0]
-
-    # Run the calculation for the positive and negative voltage ranges separately
-    print("Solving IV...")
-    output_pos = (
-        calculate_iv(junction, vmax, vstep, light_iv, output_iv, **options)
-        if vmax > 0
-        else {}
-    )
-    output_neg = (
-        calculate_iv(junction, vmin, vstep, light_iv, output_iv, **options)
-        if vmin < 0
-        else {}
-    )
-    print("...done!\n")
-
-    # Now we need to put together the data for the positive and negative regions.
-    total = consolidate_iv(output_pos.get("IV", {}), output_neg.get("IV", {}))
-
-    # Finally, we calculate the currents at the desired voltages and update the junction
-    junction.pdd_data = State({"positive_V": output_pos, "negative_V": output_neg})
-    junction.current = (
-        np.interp(junction.voltage, total["V"], total["J"]) + junction.voltage / R_shunt
-    )
-    junction.recombination_currents = State(
-        {
-            curr: np.interp(junction.voltage, total["V"], total[curr])
-            for curr in ("Jrad", "Jsrh", "Jaug", "Jsur")
-        }
-    )
-
-    # And an interpolator
-    junction.iv = interp1d(
-        junction.voltage,
-        junction.current,
-        kind="linear",
-        bounds_error=False,
-        assume_sorted=True,
-        fill_value=(junction.current[0], junction.current[-1]),
-    )
+    pass
 
 
 def qe_pdd(junction, options):
@@ -357,35 +269,7 @@ def qe_pdd(junction, options):
     :param options: Options to be passed to the solver
     :return: None
     """
-    print("Solving quantum efficiency...")
-    output_info = options.output_qe
-
-    short_circuit_pdd(junction, **options)
-
-    dd.runiqe(output_info, options['T'])  # options['T] added by SBH
-    print("...done!\n")
-
-    output = {}
-    output["QE"] = DumpQE()
-    output["QE"]["WL"] = options.wavelength
-
-    z = junction.short_circuit_data["Bandstructure"]["x"]
-    absorbed_per_wl = np.trapezoid(junction.absorbed(z), z, axis=0)
-
-    # This is redundant but useful to keep the same format than the other solvers
-    junction.qe = State(**output["QE"])
-    junction.qe["IQE"] = junction.qe["EQE"] / np.maximum(absorbed_per_wl, 0.00001)
-
-    # The EQE is actually the IQE inside the fortran solver due to an error in the
-    # naming --> to be changed
-    junction.eqe = interp1d(
-        options.wavelength,
-        output["QE"]["EQE"],
-        kind="linear",
-        bounds_error=False,
-        assume_sorted=True,
-        fill_value=(output["QE"]["EQE"][0], output["QE"]["EQE"][-1]),
-    )
+    pass
 
 
 # ----
@@ -403,89 +287,10 @@ def DumpInputProperties():
     return output
 
 
-def DumpBandStructure():
-    output = {}
-    output["x"] = dd.get("x")[0 : dd.m + 1]
-    output["n"] = dd.get("n")[0 : dd.m + 1]
-    output["p"] = dd.get("p")[0 : dd.m + 1]
-    output["ni"] = dd.get("ni")[0 : dd.m + 1]
-    output["Rho"] = dd.get("rho")[0 : dd.m + 1]
-    output["Efe"] = dd.get("efe")[0 : dd.m + 1]
-    output["Efh"] = dd.get("efh")[0 : dd.m + 1]
-    output["potential"] = dd.get("psi")[0 : dd.m + 1]
-    output["Ec"] = dd.get("ec")[0 : dd.m + 1]
-    output["Ev"] = dd.get("ev")[0 : dd.m + 1]
-    output["GR"] = dd.get("gr")[0 : dd.m + 1]
-    output["G"] = dd.get("g")[0 : dd.m + 1]
-    output["Rrad"] = dd.get("rrad")[0 : dd.m + 1]
-    output["Rsrh"] = dd.get("rsrh")[0 : dd.m + 1]
-    output["Raug"] = dd.get("raug")[0 : dd.m + 1]
-
-    return output
 
 
-def DumpIV(IV_info=False):
-    # Depending of having PN or NP the calculation of the MPP is a bit different. We
-    # move everithing to the 1st quadrant and then send it back to normal
-    Nd = dd.get("nd")[0 : dd.m + 1][0]
-    Na = dd.get("na")[0 : dd.m + 1][0]
-    s = Nd > Na
-
-    output = {}
-    output["V"] = (-1) ** s * dd.get("volt")[1 : dd.nvolt + 1]
-    output["J"] = dd.get("jtot")[1 : dd.nvolt + 1]
-    output["Jrad"] = dd.get("jrad")[1 : dd.nvolt + 1]
-    output["Jsrh"] = dd.get("jsrh")[1 : dd.nvolt + 1]
-    output["Jaug"] = dd.get("jaug")[1 : dd.nvolt + 1]
-    output["Jsur"] = dd.get("jsur")[1 : dd.nvolt + 1]
-
-    if IV_info:
-        # We calculate the solar cell parameters
-        output["Jsc"] = -np.interp(0, output["V"], output["J"])  # dd.get('isc')[0]
-        output["Voc"] = np.interp(
-            0, output["J"][output["V"] > 0], output["V"][output["V"] > 0]
-        )  # dd.get('voc')[0]
-        print(output["Voc"])
-
-        maxPP = np.argmin(output["V"] * output["J"])
-        Vmax = output["V"][maxPP - 3 : maxPP + 3]
-        Imax = output["J"][maxPP - 3 : maxPP + 3]
-        Pmax = Vmax * Imax
-
-        poly = np.polyfit(Vmax, Pmax, 2)
-        output["Vmpp"] = -poly[1] / (2 * poly[0])
-        output["Jmpp"] = -output["J"][np.argmin(np.abs(output["V"] - output["Vmpp"]))]
-        output["FF"] = output["Vmpp"] * output["Jmpp"] / (output["Voc"] * output["Jsc"])
-
-        print("Jsc  = %5.3f mA/cm2" % (output["Jsc"] / 10))
-        print("Voc  = %4.3f  V" % (output["Voc"]))
-        print("FF   = %3.3f " % (output["FF"]))
-        print("Jmpp = %5.3f mA/cm2" % (output["Jmpp"] / 10))
-        print("Vmpp = %4.3f  V" % (output["Vmpp"]))
-        print("Power= %5.3f mW/cm2" % (output["Jmpp"] * output["Vmpp"] / 10))
-
-    # If NP, V and J should be in the 3rd quadrant
-    output["V"] = (-1) ** s * output["V"]
-    output["J"] = (-1) ** s * output["J"]
-    output["Jrad"] = (-1) ** s * output["Jrad"]
-    output["Jsrh"] = (-1) ** s * output["Jsrh"]
-    output["Jaug"] = (-1) ** s * output["Jaug"]
-    output["Jsur"] = (-1) ** s * output["Jsur"]
-
-    return output
 
 
-def DumpQE():
-    output = {}
-    numwl = dd.numwl + 1
-    output["EQE"] = dd.get("iqe")[0:numwl]
-    output["EQEsrh"] = dd.get("iqesrh")[0:numwl]
-    output["EQErad"] = dd.get("iqerad")[0:numwl]
-    output["EQEaug"] = dd.get("iqeaug")[0:numwl]
-    output["EQEsurf"] = dd.get("iqesurf")[0:numwl]
-    output["EQEsurb"] = dd.get("iqesurb")[0:numwl]
-
-    return output
 
 
 # ----
@@ -522,7 +327,7 @@ def find_minimum_bandgap(junction: Junction) -> float:
     Returns:
         The minimum banfdgap
     """
-    return min([layer.material.band_gap / q for layer in junction])
+    pass
 
 
 def find_voltage_limits(
@@ -551,13 +356,7 @@ def find_voltage_limits(
     Returns:
         A tuple with the adapted vmax and vmin for the calculation.
     """
-
-    if p_on_n:
-        vmax = min(bandgap + 3 * kb * T / q, vmax)
-    else:
-        vmin = max(-bandgap - 3 * kb * T / q, vmin)
-
-    return vmax, vmin
+    pass
 
 
 def consolidate_iv(
@@ -577,12 +376,4 @@ def consolidate_iv(
         A dictionary with the same keys than the inputs but with the ranges
         concatenaded, if relevant.
     """
-    if not positive:
-        return negative
-    elif not negative:
-        return positive
-    else:
-        return {
-            mag: np.concatenate((negative[mag][:0:-1], positive[mag]))
-            for mag in negative.keys()
-        }
+    pass

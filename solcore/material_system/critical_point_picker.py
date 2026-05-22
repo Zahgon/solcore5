@@ -134,45 +134,7 @@ class CPPicker:
 
         self.save()
 
-    def onpick(self, event):
 
-        thisline = event.artist
-        xdata = thisline.get_xdata()
-        ydata = thisline.get_ydata()
-        ind = event.ind
-        x = event.mouseevent.xdata
-        y = numpy.interp(x, xdata, ydata) if self.snap_to_data else event.mouseevent.ydata
-
-        if self.current_curve < self.n_curves:
-            if len(self.critical_points[-1]) < self.n_curves:
-                print("critical for fraction {} at: x,y=({},{})".format(self.fraction_order[self.current_curve], x, y))
-                self.critical_points[-1].append((x, y))
-
-        if self.current_curve < self.n_curves - 1:
-            self.current_curve += 1
-
-        self.plot_all()
-
-    def onkey(self, event):
-        print("event.key", event.key)
-        if event.key == "backspace":
-            if len(self.critical_points[-1]) != 0:
-                self.critical_points[-1].pop(-1)
-                self.current_curve = len(self.critical_points[-1])
-        if event.key == "enter":
-            if len(self.critical_points[-1]) != self.n_curves:
-                print("Insufficient critical points, continuing...")
-            else:
-                self.critical_points.append(list())
-                self.current_curve = 0
-        if event.key == "escape":
-            self.finished = True
-        if event.key == 'l':
-            self.log = not self.log
-        if event.key == 'n':
-            self.snap_to_data = not self.snap_to_data
-
-        self.plot_all()
 
     def save(self):
 

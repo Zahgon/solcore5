@@ -112,10 +112,7 @@ class DBMaterial:
         :param wavelength:
         :return: :raise NoExtinctionCoefficient:
         """
-        if self.extinctionCoefficient is None:
-            raise NoExtinctionCoefficient('No extinction coefficient specified for this material')
-        else:
-            return self.extinctionCoefficient.get_extinction_coefficient(wavelength)
+        pass
 
     def get_complete_extinction(self):
         if self.has_extinction():
@@ -138,35 +135,6 @@ class DBMaterial:
     def get_page_info(self):
         return self.pageinfo
 
-    def to_csv(self, output):
-        refr = self.get_complete_refractive()
-        ext = self.get_complete_extinction()
-        #FizzFuzz
-        if self.has_refractive() and self.has_extinction() and len(refr) == len(ext):
-            header = "wl,n,k\n"
-            output_f = open(output.replace(".csv","(nk).csv"),'w')
-            output_f.write(header)
-            for i in range(len(refr)):
-                output_f.write(",".join(list(map(str,[refr[i][0],refr[i][1],ext[i][1]])))+"\n")
-            output_f.close()
-            print("Wrote",output.replace(".csv","(nk).csv"))
-        else:
-            if self.has_refractive():
-                output_f = open(output.replace(".csv","(n).csv"),'w')
-                header = "wl,n\n"
-                output_f.write(header)
-                for i in range(len(refr)):
-                    output_f.write(",".join(list(map(str,[refr[i][0],refr[i][1]])))+"\n")
-                output_f.close()
-                print("Wrote",output.replace(".csv","(n).csv"))
-            if self.has_extinction():
-                output_f = open(output.replace(".csv","(k).csv"),'w')
-                header = "wl,k\n"
-                output_f.write(header)
-                for i in range(len(ext)):
-                    output_f.write(",".join(list(map(str,[ext[i][0],ext[i][1]])))+"\n")
-                output_f.close()
-                print("Wrote",output.replace(".csv","(k).csv"))
 
     def to_txt(self, output):
         refr = self.get_complete_refractive()
@@ -417,13 +385,7 @@ class ExtinctionCoefficientData:
         :param wavelength:
         :return: :raise Exception:
         """
-        wavelength /= 1000.0
-        if self.rangeMin <= wavelength <= self.rangeMax:
-            return self.extCoeffFunction(wavelength)
-        else:
-            raise Exception(
-                'Wavelength {} is out of bounds. Correct range(um): ({}, {})'.format(wavelength, self.rangeMin,
-                                                                                     self.rangeMax))
+        pass
     def get_complete_extinction(self):
         extlist =  [[self.wavelengths[i],self.coefficients[i]] for i in range(len(self.wavelengths))]
         #return numpy.array(extlist)

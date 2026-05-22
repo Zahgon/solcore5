@@ -153,10 +153,7 @@ class sopra_database:
                 this range before output.
 
             Returns: Tuple of (Wavelength, alpha) """
-
-        Wav, k = self.load_k(Lambda=Lambda)
-
-        return (Wav, ((4 * np.pi) / (Wav * 1E-9)) * k)
+        pass
 
     def load_temperature(self, Lambda, T=300):
         """ SOPRA_DB.load_temperature(T, Lambda) :: Loads n and k data for a set of materials with temperature dependent
@@ -167,83 +164,7 @@ class sopra_database:
                 subsequent update).
 
             Returns: Tuple of (Wavelength, n, k) """
-
-        T_degC = T - 273.15  # Convert from Kelvin to degC (units given in the data)...
-
-        # Navigate to the correct folder that contains temperature dependent data...
-        path = os.path.join(self.__SOPRA_PATH, self.__fname + "_T")
-
-        try:
-            os.stat(path)
-
-        except FileNotFoundError:
-            print("load_temperature :: WARNING :: Material folder does not exists... Check materials list...")
-            # If material folder is not found exit program as nothing more useful can be done...
-            sys.exit()
-
-        # if folder exists, read in files from folder...
-        Folder = natsorted(os.listdir(path))
-
-        DATA = []
-        TEMP = []
-
-        for files in Folder:
-
-            # .DS_Store is a metadata file used in Mac OS X to store various file/ folder info. Ignoring...
-            if ".DS_Store" not in files:
-
-                # extract temperature from filename...
-                Num = re.findall("[-+]?\d+[\.]?\d*", files)
-                Num.append("0")
-                TEMP.append(float(Num[0]))
-
-                Wav, n, k = np.genfromtxt(os.path.join(path, files), delimiter="*",
-                                          skip_header=3, skip_footer=3, usecols=(2, 3, 4), unpack=True)
-
-                if Lambda is not None:
-                    # Interpolate if the Lambda argument is specified, if not pass loaded Wav, n and k...
-                    n_interp = np.interp(Lambda, Wav, n)
-                    k_interp = np.interp(Lambda, Wav, k)
-
-                    DATA.append((Lambda, n_interp, k_interp, float(Num[0])))
-
-                else:
-                    DATA.append((Wav, n, k, float(Num[0])))
-
-        # Check and see if the entered temperature is within the range of data...
-        if T_degC <= min(TEMP):
-            print("load_temperature :: WARNING :: Desired Temperature < than the minimum (%6.1f K)" % (
-                min(TEMP) + 273.15))
-            print("Returned interpolated data will be that at Tmin = %6.1f K" % (min(TEMP) + 273.15))
-
-        elif T_degC >= max(TEMP):
-            print("load_temperature :: WARNING :: Desired Temperature > than the maximum (%6.1f K)" % (
-                max(TEMP) + 273.15))
-            print("Returned interpolated data will be that at Tmax = %6.1f K" % (max(TEMP) + 273.15))
-
-        # use linear interpolation to interpolate the data at the desired temperature...
-        n_interp_data = []
-        k_interp_data = []
-
-        # In range of all wavelenghs...
-        for i in range(0, len(DATA[0][0])):
-
-            T_list = []
-            k_at_T = []
-            n_at_T = []
-
-            # At each wavelenth, build a list of n and k at each T...
-            for X, n, k, temp in DATA:
-                T_list.append(temp)
-                k_at_T.append(k[i])
-                n_at_T.append(n[i])
-
-            # Interpolate the point corresponding to T and build the new data array...
-            n_interp_data.append(np.interp(T - 273.19, T_list, n_at_T))
-            k_interp_data.append(np.interp(T - 273.19, T_list, k_at_T))
-
-        # Return the Wavelength vector and the new n and k data...
-        return (DATA[0][0], n_interp_data, k_interp_data)
+        pass
 
     def load_composition(self, Lambda, **kwargs):
         """ SOPRA_DB.load_temperature(T, Lambda) :: Loads n and k data for a set of materials with varying composition.

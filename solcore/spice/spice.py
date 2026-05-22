@@ -74,18 +74,12 @@ def solve_circuit(spice_file_contents, engine=spice.engine, raw=True):
 
 def get_raw_from_spice(spice_file_contents, engine=spice):
     """ Dummy function included for backwards compatibility with solcore3 """
-
-    results = solve_circuit(spice_file_contents, engine)
-
-    return results
+    pass
 
 
 def send_to_spice(spice_file_contents, engine=spice):
     """ Dummy function included for backwards compatibility with solcore3 """
-
-    results = solve_circuit(spice_file_contents, engine, raw=False)
-
-    return results
+    pass
 
 if __name__ == '__main__':
     import matplotlib.pyplot as plt

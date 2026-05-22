@@ -480,12 +480,7 @@ def layer_starts(d_list):
     d_list is list of thicknesses of layers [inf, blah, blah, ..., blah, inf]
 
     """
-    final_answer = np.zeros(len(d_list))
-    final_answer[0] = -np.inf
-    final_answer[1] = 0
-    for i in range(2, len(d_list)):
-        final_answer[i] = final_answer[i - 1] + d_list[i - 1]
-    return final_answer
+    pass
 
 
 class absorp_analytic_fn:

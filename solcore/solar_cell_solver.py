@@ -129,27 +129,7 @@ def solve_optics(solar_cell: SolarCell, options: State):
     Return:
         None
     """
-    getLogger().info("Solving optics of the solar cell...")
-
-    calculated = hasattr(solar_cell[0], "absorbed")
-    recalc = options.get("recalculate_absorption", False)
-    if not calculated or recalc:
-        method = OPTICS_METHOD_REGISTRY.get(options.optics_method, None)
-
-        if method is None:
-            raise ValueError(
-                "ERROR in 'solar_cell_solver' - Valid optics methods are "
-                f"{list(OPTICS_METHOD_REGISTRY.keys())}."
-            )
-
-        method(solar_cell, **options)
-
-    else:
-        getLogger().info(
-            "Already calculated reflection, transmission and absorption profile - "
-            "not recalculating. Set 'recalculate_absorption' to True in the options if "
-            "you want absorption to be calculated again."
-        )
+    pass
 
 
 @register_action("iv")
@@ -160,54 +140,7 @@ def solve_iv(solar_cell, options):
     :param options: Options for the solvers
     :return: None
     """
-    solve_optics(solar_cell, options)
-
-    print("Solving IV of the junctions...")
-
-    for j in solar_cell.junction_indices:
-
-        if solar_cell[j].kind == "PDD":
-            PDD.iv_pdd(solar_cell[j], **options)
-        elif solar_cell[j].kind == "sesame_PDD":
-            sesame_PDD.iv_sesame(solar_cell[j], options)
-        elif solar_cell[j].kind == "DA":
-            ASC.iv_depletion(solar_cell[j], options)
-        elif solar_cell[j].kind == "2D":
-            ASC.iv_2diode(solar_cell[j], options)
-        elif solar_cell[j].kind == "DB":
-            ASC.iv_detailed_balance(solar_cell[j], options)
-        else:
-            raise ValueError(
-                'ERROR in "solar_cell_solver":\n\tJunction {} has an invalid "type". It must be "PDD", "DA", "2D" or "DB".'.format(
-                    j
-                )
-            )
-
-    print("Solving IV of the tunnel junctions...")
-    for j in solar_cell.tunnel_indices:
-
-        if solar_cell[j].kind == "resistive":
-            # The tunnel junction is modeled as a simple resistor
-            ASC.resistive_tunnel_junction(solar_cell[j], options)
-        elif solar_cell[j].kind == "parametric":
-            # The tunnel junction is modeled using a simple parametric model
-            ASC.parametric_tunnel_junction(solar_cell[j], options)
-        elif solar_cell[j].kind == "external":
-            # The tunnel junction is modeled using a simple parametric model
-            ASC.external_tunnel_junction(solar_cell[j], options)
-        elif solar_cell[j].kind == "analytic":
-            print(
-                "Sorry, the analytical tunnel junction model is not implemented, yet."
-            )
-        else:
-            raise ValueError(
-                'ERROR in "solar_cell_solver":\n\tTunnel junction {} has an invalid "type". It must be "parametric", "analytic", "external" or "resistive".'.format(
-                    j
-                )
-            )
-
-    print("Solving IV of the total solar cell...")
-    ASC.iv_multijunction(solar_cell, options)
+    pass
 
 
 @register_action("qe")
@@ -218,30 +151,7 @@ def solve_qe(solar_cell, options):
     :param options: Options for the solvers
     :return: None
     """
-
-    solve_optics(solar_cell, options)
-
-    print("Solving QE of the solar cell...")
-    for j in solar_cell.junction_indices:
-        if solar_cell[j].kind == "PDD":
-            PDD.qe_pdd(solar_cell[j], options)
-        elif solar_cell[j].kind == "sesame_PDD":
-            sesame_PDD.qe_sesame(solar_cell[j], options)
-        elif solar_cell[j].kind == "DA":
-            ASC.qe_depletion(solar_cell[j], options)
-        elif solar_cell[j].kind == "2D":
-            # We solve this case as if it were DB. Therefore, to work it needs the same inputs in the Junction object
-            wl = options.wavelength
-            ASC.qe_detailed_balance(solar_cell[j], wl)
-        elif solar_cell[j].kind == "DB":
-            wl = options.wavelength
-            ASC.qe_detailed_balance(solar_cell[j], wl)
-        else:
-            raise ValueError(
-                'ERROR in "solar_cell_solver":\n\tJunction {} has an invalid "type". It must be "PDD", "DA", "2D" or "DB".'.format(
-                    j
-                )
-            )
+    pass
 
 
 @register_action("equilibrium")
@@ -254,17 +164,7 @@ def solve_equilibrium(solar_cell: SolarCell, options: State):
         solar_cell: The solar cell to solve.
         options: Options required by the solver.
     """
-    for j in solar_cell.junction_indices:
-        solver = EQUILIBRIUM_SOLVER_REGISTRY.get(solar_cell[j].kind, None)
-
-        if solver is None:
-            warn(
-                "ERROR in 'solve_equilibrium' - Valid equilibrium solvers are "
-                f"{list(EQUILIBRIUM_SOLVER_REGISTRY.keys())}."
-            )
-            continue
-
-        solver(solar_cell[j], **options)
+    pass
 
 
 @register_action("short_circuit")
@@ -277,20 +177,7 @@ def solve_short_circuit(solar_cell: SolarCell, options: State):
         solar_cell: The solar cell to solve.
         options: Options required by the solver.
     """
-
-    solve_optics(solar_cell, options)
-
-    for j in solar_cell.junction_indices:
-        solver = SHORT_CIRCUIT_SOLVER_REGISTRY.get(solar_cell[j].kind, None)
-
-        if solver is None:
-            warn(
-                "ERROR in 'solve_short_circuit' - Valid short circuit solvers are "
-                f"{list(SHORT_CIRCUIT_SOLVER_REGISTRY.keys())}."
-            )
-            continue
-
-        solver(solar_cell[j], **options)
+    pass
 
 
 def prepare_solar_cell(solar_cell, options):

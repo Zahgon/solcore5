@@ -104,8 +104,7 @@ def RemoveLayer(device, i):
     :param i: the index of the layer to remove
     :return: None
     """
-    del device['layers'][i]
-    device['numlayers'] = device['numlayers'] - 1
+    pass
 
 
 def GetLayerProperties(layer, T):
@@ -138,47 +137,7 @@ def LoadAbsorption(layer, T, wavelengths, use_Adachi=False):
     :param use_Adachi: If we should use the Adachi method to get the absorption coeficient.
     :return: A list with two columns, the wavelengths and the absorption coeficient.
     """
-
-    if use_Adachi:
-        try:
-            # 0 = Energy, 1 = n, 2 = k, 3 = Absorption
-            absorption = adachi_alpha.create_adachi_alpha(InLineComposition(layer), T=T, wl=wavelengths)[3]
-        except:
-            print("Warning: Using experimental data to estimate the absorption coefficient of material: ",
-                  InLineComposition(layer))
-            absorption = ToSolcoreMaterial(layer['properties']['composition'], T, execute=True).alpha(wavelengths)
-            if layer['properties']['composition']['material'] == 'InGaAs':
-                print(
-                    "Warning: Extrapolation of experimental absorption data for InGaAs is not reliable at longer wavelengths.")
-                print("    >>>: We truncate the absorption at the bandgap wavelength.")
-                edge = 1240e-9 / (layer['properties']['band_gap'] / q)
-                edgeidx = np.abs(wavelengths - edge).argmin()
-                absorption[edgeidx:] = 0
-
-    else:
-        print(layer['properties']['composition'])
-        absorption = ToSolcoreMaterial(layer['properties']['composition'], T, execute=True).alpha(wavelengths)
-        try:
-
-            if layer['properties']['composition']['material'] == 'InGaAs':
-                print(
-                    "Warning: Extrapolation of experimental absorption data for InGaAs is not reliable at longer wavelengths.")
-                print("    >>>: We truncate the absorption at the bulk bandgap wavelength.")
-                edge = 1240e-9 / (layer['properties']['band_gap'] / q)
-                edgeidx = np.abs(wavelengths - edge).argmin()
-                absorption[edgeidx:] = 0
-        except Exception as err:
-            print("Warning: Using Adachi calculation to estimate the absorption coefficient of material: ",
-                  InLineComposition(layer))
-            # 0 = Energy, 1 = n, 2 = k, 3 = Absorption
-            try:
-                absorption = adachi_alpha.create_adachi_alpha(InLineComposition(layer), T=T, wl=wavelengths)[3]
-            except:
-                print("Warning: No absorption information found for material {}. Setting it equal to zero.".format(
-                    InLineComposition(layer)))
-                absorption = 0 * wavelengths
-
-    return [wavelengths.tolist(), absorption.tolist()]
+    pass
 
 
 def SolveQWproperties(device, calculate_absorption=True, WLsteps=(300e-9, 1100e-9, 201), wavelengths=None,
@@ -200,74 +159,7 @@ def SolveQWproperties(device, calculate_absorption=True, WLsteps=(300e-9, 1100e-
     :param alpha_params:
     :return: A dictionary with the output of the Schrodinger solver.
     """
-    print('Solving QW properties...')
-    T = device['T']
-
-    QW = QWunit(ToStructure(device), substrate=ToSolcoreMaterial(device['substrate'], device['T'], execute=True))
-    output = QW.solve(calculate_absorption=calculate_absorption, WLsteps=WLsteps, wavelengths=wavelengths,
-                      T=device['T'], periodic=periodic, filter_strength=filter_strength, blur=blur, blurmode=blurmode,
-                      mode=mode, use_Adachi=use_Adachi, alpha_params=alpha_params)
-
-    for i in range(len(QW)):
-        device['layers'][i]['properties']['band_gap'] = QW[i].eff_band_gap
-        device['layers'][i]['properties']['electron_affinity'] = QW[i].eff_electron_affinity
-        device['layers'][i]['properties']['eff_mass_electron_Gamma'] = QW[i].material.eff_mass_electron_Gamma
-        device['layers'][i]['properties']['eff_mass_hh_z'] = QW[i].material.eff_mass_hh_z
-        device['layers'][i]['properties']['eff_mass_lh_z'] = QW[i].material.eff_mass_lh_z
-        device['layers'][i]['properties']['Nc'] = QW[i].material.Nc
-        device['layers'][i]['properties']['Nv'] = QW[i].material.Nv
-        device['layers'][i]['properties']['ni'] = np.sqrt(
-            QW[i].material.Nc * QW[i].material.Nv * np.exp(-QW[i].eff_band_gap / (kb * T)))
-
-        if calculate_absorption:
-            device['layers'][i]['properties']['absorption'] = [QW.wl.tolist(), QW[i].material.absorption.tolist()]
-
-    # Finally, we re-build a list of layers with the effective properties
-    N = device['repeat']
-    new_QW = []
-
-    for i in range(len(QW)):
-        # First, we create a dictionary with all the updated parameters
-        param = dict(device['layers'][i]['properties'])
-        del param['absorption']
-        del param['composition']
-        del param['width']
-
-        # We recover the composition and thickness
-        mat = device['layers'][i]['properties']['composition']
-        width = device['layers'][i]['properties']['width']
-
-        # Create the material with the updated properties
-        layer_mat = ToSolcoreMaterial(mat, T, execute=True, **param)
-
-        # In the end, we convert the absorption coefficient in extinction coefficient
-        kk = QW[i].material.absorption * QW.wl / 4 / np.pi
-        layer_mat.k = interp1d(QW.wl, kk, bounds_error=False, fill_value=(0, 0))
-        layer_mat.n = QW[i].material.n
-        # layer_mat.alpha = interp1d(QW.wl, QW[i].material.absorption, bounds_error=False, fill_value=(0, 0))
-        import matplotlib.pyplot as plt
-        plt.semilogy(QW.wl*1e9, layer_mat.n(QW.wl), label=i)
-        plt.semilogy(QW.wl*1e9, layer_mat.k(QW.wl))
-
-        # And the radiative recombination parameter
-        inter = lambda E: layer_mat.n(E) ** 2 * layer_mat.alphaE(E) * np.exp(-E / (kb * T)) * E ** 2
-        upper = layer_mat.band_gap + 10 * kb * T
-        Br = 1.0 / layer_mat.ni ** 2 * 2 * pi / (h ** 3 * c ** 2) * quad(inter, 0, upper)[0]
-        layer_mat.radiative_recombination = Br
-
-        # And add the layer to the list of layers
-        new_QW.append(Layer(width, layer_mat))
-
-    # As the QW might be actually a MQW, we repeat this as many times as needed
-    new_QW = N * new_QW
-
-    plt.ylim(1e-5, 10)
-    plt.legend()
-    plt.show()
-    import sys
-    sys.exit()
-
-    return new_QW
+    pass
 
 
 def CalculateAbsorptionProfile(z, wl, absorption):

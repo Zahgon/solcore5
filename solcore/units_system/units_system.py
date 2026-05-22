@@ -209,8 +209,7 @@ class UnitsSystem(SourceManagedClass):
         :param value: a number with units [m] or [J].
         :return: either the conversion [m] --> [J], or [J] --> [m]
         """
-        factor = h * c
-        return factor / value
+        pass
 
     def nmHz(self, value):
         """ Bi-directional conversion between nm and Hz.
@@ -319,18 +318,7 @@ class UnitsSystem(SourceManagedClass):
         :param precision: Precission of the converted value.
         :return: A string with the value in the more 'sensible' units and the units.
         """
-        negative = ""
-        if value < 0:
-            value *= -1
-            negative = "-"
-        formatting = "%s%%.%if %%s" % (negative, precision)
-        d = self.dimensions[dimension]
-        possibleUnits = d.keys()
-        if value == 0:
-            return formatting % (0, "")
-        allValues = [abs(np.log10(self.asUnit(value, unit))) for unit in possibleUnits]
-        bestUnit = possibleUnits[allValues.index(min(allValues))]
-        return formatting % (self.asUnit(value, bestUnit), bestUnit)
+        pass
 
     def eV(self, e):
         """ Transform an energy value in SI units in a string expresing the value in eV.
@@ -341,7 +329,7 @@ class UnitsSystem(SourceManagedClass):
         :param e: Energy value in SI units
         :return: A string with the energy converted in eV and its units.
         """
-        return "%.3f eV" % self.asUnit(e, "eV")
+        pass
 
     def guess_dimension(self, unit):
         """ Guess the dimension of a unit.
@@ -352,19 +340,8 @@ class UnitsSystem(SourceManagedClass):
         :param unit: the unit.
         :return: None
         """
-        possibilities = [key for key in self.dimensions.keys() if unit in self.dimensions[key]]
+        pass
 
-        assert len(possibilities) != 0, "Guessing dimension of '%s': No candidates found" % unit
-        assert len(
-            possibilities) == 1, "Guessing dimension of '%s': Multiple candidates found, please convert manually. (%s)" % (
-            unit, ", ".join(possibilities))
-
-        return possibilities[0]
-
-    def list_dimensions(self):
-        for dim in self.dimensions.keys():
-            print(
-                "%s: %s" % (dim, ", ".join([k for k in self.dimensions[dim].keys() if k is not None and k != ""])))
 
 
 def compare_floats(a, b, absoulte_precision=1e-12, relative_precision=None):
@@ -382,31 +359,13 @@ def compare_floats(a, b, absoulte_precision=1e-12, relative_precision=None):
     True if the numbers are the same within the limits of the precision.
     False if the number are not the same within the limits of the precision.
     """
-
-    if relative_precision is None:
-        absolute = abs(a - b)
-        if absolute < absoulte_precision:
-            return True
-        else:
-            return False
-    else:
-        relative = max(a, b) / min(a, b) - 1.
-        if relative < relative_precision:
-            return True
-        else:
-            return False
+    pass
 
 
-def independent_nm_ev(x, y):
-    return UnitsSystem().eVnm(x)[::-1], y[::-1]
 
 
-def independent_nm_J(x, y):
-    return UnitsSystem().nmJ(x)[::-1], y[::-1]
 
 
-def independent_m_J(x, y):
-    return reverse(UnitsSystem().mJ(x)), reverse(y)
 
 
 def reverse(x):

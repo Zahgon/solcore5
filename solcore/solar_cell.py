@@ -2,19 +2,6 @@ from solcore.structure import Layer, Junction, Structure, TunnelJunction
 from solcore import material, si
 
 
-def default_GaAs(T):
-    # We create the other materials we need for the device
-    window = material('AlGaAs')(T=T, Na=5e24, Al=0.8)
-    p_GaAs = material('GaAs')(T=T, Na=1e24)
-    n_GaAs = material('GaAs')(T=T, Nd=8e22)
-    bsf = material('GaAs')(T=T, Nd=2e24)
-
-    output = Junction([Layer(width=si('30nm'), material=window, role="Window"),
-                       Layer(width=si('150nm'), material=p_GaAs, role="Emitter"),
-                       Layer(width=si('3000nm'), material=n_GaAs, role="Base"),
-                       Layer(width=si('200nm'), material=bsf, role="BSF")], sn=1e6, sp=1e6, T=T, kind='PDD')
-
-    return output
 
 
 class SolarCell(Structure):
@@ -113,12 +100,7 @@ class SolarCell(Structure):
         :param kwargs: The attributes to update.
         :return: None
         """
-
-        try:
-            num = self.junction_indices[junction]
-            self[num].__dict__.update(kwargs)
-        except IndexError:
-            print('ERROR updating junction: The junction index must be {} or less.'.format(len(self.junction_indices)))
+        pass
 
     def __call__(self, i):
         return self[self.junction_indices[i]]

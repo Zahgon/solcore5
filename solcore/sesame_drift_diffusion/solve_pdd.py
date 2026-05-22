@@ -551,46 +551,12 @@ def qe_sesame(junction: Junction, options: State):
     wl_solve = np.where(A >= EQE_threshold)[0][::-1]
 
     def make_gfcn_fun(wl_index, flux):
-        def gcfn_fun(x, y):
-            return (
-                profile_scale[wl_index]
-                * flux
-                * np.nan_to_num(
-                    profile_func(np.array([x / 100]))[0, wl_index] / 100, nan=0.0
-                )
-            )  # convert to cm-1 from m-1
 
         return gcfn_fun
 
     # more code for potential parallel implementation
     if parallel:
 
-        def qe_i(system, i1, gen_profile):
-
-            if guess_sesame is not None:
-                # if there is a guess, use it as a starting point for the next
-                # wavelength
-                guess = {
-                    "v": guess_sesame["v"][i1],
-                    "efn": guess_sesame["efn"][i1],
-                    "efp": guess_sesame["efp"][i1],
-                }
-
-            else:
-                guess = None
-
-            system.generation(gen_profile)
-
-            j, result = j_per_wl(
-                system,
-                solve,
-                sesame_kwargs,
-                guess=guess,
-            )
-
-            eqe = np.abs(j) / (q * flux[i1])
-
-            return eqe, result
 
         # make array for generation profile for each wavelength
 

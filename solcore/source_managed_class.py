@@ -26,9 +26,7 @@ class SourceManagedClassDeprecated(metaclass=Singleton):
 
     def remove_source(self, name, reread=True):
         """ Removes a source from the database. """
-        del self.sources[name]
-        if reread:
-            self.read()
+        pass
 
     def read(self, name=None):
         """ Reads the sources and add its contents to the database. """

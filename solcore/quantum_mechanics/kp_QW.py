@@ -9,8 +9,6 @@ from operator import itemgetter
 sort_simultaneous = lambda *lists: [list(x) for x in zip(*sorted(zip(*lists), key=itemgetter(0)))]
 
 
-def alfa(Eband, m):
-    return (1 - m) ** 2 * q / Eband
 
 
 def kp4x4(mat, host_material):
@@ -356,14 +354,8 @@ def solve_holes_QW_at_kt_4x4(kt, z, fhh, flh, g1, g2, g3, num=(10, 10), quasicon
                 "Psi_g2": Psi_g2}
 
 
-def fill_hamiltonian_holes_6x6(A1, A2, B1, B2, C, D, delta, block):
-    print('Fully coupled 6x6 kp solver not implemented yet. Only the band edges can be calculated. ')
-    sys.exit(-1)
 
 
-def solve_holes_QW_at_kt_6x6(kt, z, fhh, flh, g1, g2, g3, num=(10, 10), quasiconfined=0.0, symmetric=False):
-    print('Fully coupled 6x6 kp solver not implemented yet. Only the band edges can be calculated. ')
-    sys.exit(-1)
 
 
 def solve_electrons_QW_at_kt_parabolic(kt, z, fe, me, num=(10, 10), quasiconfined=0.0):

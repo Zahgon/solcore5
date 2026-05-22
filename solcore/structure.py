@@ -46,20 +46,7 @@ class Structure(list):
 
         return "<Structure object\n{}\n{}>".format(str(self.__dict__), "\n".join(layer_info))
 
-    def width(self):
-        return sum([layer.width for layer in self])
 
-    def relative_widths(self):
-        total = 0
-        aggregate_widths = defaultdict(float)
-        for layer, comment in zip(self, self.labels):
-            aggregate_widths[comment] += layer.width
-            total += layer.width
-
-        for layername in aggregate_widths.keys():
-            aggregate_widths[layername] /= total
-
-        return aggregate_widths
 
 
 class Layer:

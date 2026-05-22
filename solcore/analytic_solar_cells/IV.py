@@ -243,8 +243,6 @@ def solve_radiative_coupling(solar_cell, options, V_junction_array):
 
     for i, VV in enumerate(output_V):
         # We particularise the function to minimize for the current output voltage
-        def FF(voltages):
-            return F(VV, voltages)
 
         # Solve the problem
         result = root(FF, guess, method='lm', tol=1e-10)

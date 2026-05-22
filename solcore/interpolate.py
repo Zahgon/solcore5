@@ -120,57 +120,11 @@ class interp1d(object):
         self.x = x
         self.y = oriented_y
 
-    def _call_linear(self, x_new: np.ndarray) -> np.ndarray:
-
-        # 2. Find where in the orignal data, the values to interpolate
-        #    would be inserted.
-        #    Note: If x_new[n] == x[m], then m is returned by searchsorted.
-        x_new_indices = np.searchsorted(self.x, x_new)
-
-        # 3. Clip x_new_indices so that they are within the range of
-        #    self.x indices and at least 1.  Removes mis-interpolation
-        #    of x_new[n] = x[0]
-        x_new_indices = x_new_indices.clip(1, len(self.x) - 1).astype(int)
-
-        # 4. Calculate the slope of regions that each x_new value falls in.
-        lo = x_new_indices - 1
-        hi = x_new_indices
-
-        x_lo = self.x[lo]
-        x_hi = self.x[hi]
-        y_lo = self.y[..., lo]
-        y_hi = self.y[..., hi]
-
-        # Note that the following two expressions rely on the specifics of the
-        # broadcasting semantics.
-        slope = (y_hi - y_lo) / (x_hi - x_lo)
-
-        # 5. Calculate the actual value for each entry in x_new.
-        y_new = slope * (x_new - x_lo) + y_lo
-
-        return y_new
 
     def _call_nearest(self, x_new: np.ndarray) -> np.ndarray:
         """ Find nearest neighbour interpolated y_new = f(x_new)."""
+        pass
 
-        # 2. Find where in the averaged data the values to interpolate
-        #    would be inserted.
-        #    Note: use side='left' (right) to searchsorted() to define the
-        #    halfway point to be nearest to the left (right) neighbour
-        x_new_indices = np.searchsorted(self.x_bds, x_new, side='left')
-
-        # 3. Clip x_new_indices so that they are within the range of x indices.
-        x_new_indices = x_new_indices.clip(0, len(self.x) - 1).astype(np.intp)
-
-        # 4. Calculate the actual value for each entry in x_new.
-        y_new = self.y[..., x_new_indices]
-
-        return y_new
-
-    def _call_spline(self, x_new: np.ndarray) -> np.ndarray:
-        x_new = np.asarray(x_new)
-        result = splev(x_new.ravel(), self._spline)
-        return result.reshape(x_new.shape + result.shape[1:])
 
     def __call__(self, x_new: np.ndarray) -> np.ndarray:
         """Find interpolated y_new = f(x_new).
@@ -237,25 +191,7 @@ class interp1d(object):
         out_of_bounds : bool array
             The mask on x_new of values that are out of the bounds.
         """
-
-        # If self.bounds_error is True, we raise an error if any x_new values
-        # fall outside the range of x.  Otherwise, we return an array indicating
-        # which values are outside the boundary region.
-        below_bounds = x_new < self.x[0]
-        above_bounds = x_new > self.x[-1]
-
-        # !! Could provide more information about which values are out of bounds
-        if self.bounds_error and below_bounds.any():
-            raise ValueError("A value in x_new is below the interpolation "
-                             "range.")
-        if self.bounds_error and above_bounds.any():
-            raise ValueError("A value in x_new is above the interpolation "
-                             "range.")
-
-        # !! Should we emit a warning if some values are out of bounds?
-        # !! matlab does not.
-        out_of_bounds = np.logical_or(below_bounds, above_bounds)
-        return out_of_bounds
+        pass
 
 
 class BilinearInterpolation(object):

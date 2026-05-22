@@ -18,8 +18,7 @@ class Singleton(type):  # META!
     def breakout(method: 'Singleton') -> 'Singleton':
         """ Decorator for singleton methods that should be available in global scope
         """
-        method.break_me_out = None  # or, you know, anything.
-        return method
+        pass
 
     @staticmethod
     class Redirect_to_singleton_method:

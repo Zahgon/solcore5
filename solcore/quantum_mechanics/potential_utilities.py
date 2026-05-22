@@ -156,18 +156,6 @@ def __potentials_to_wavefunctions_energies_internal(x, Ve, me, Vhh, mhh, Vlh, ml
     return x, Ee, psi_e, Ehh, psi_hh, Elh, psi_lh
 
 
-def discard_unconfined_energy(E, psi, V, quasiconfined):
-    before = len(E)
-    maxE = min(abs(V[0]), max(abs(V))) + quasiconfined
-    try:
-        E, psi = zip(*[(E_i, psi_i)
-                       for (E_i, psi_i) in zip(E, psi)
-                       if abs(E_i) <= maxE])
-    except ValueError as exception:
-        print("Warning: wavefunction filter removed all states for this band, try reducing the filter strength.")
-        return ([], [])
-    print("Wavefunction filter removed %d state%s." % (before - len(E), "" if (before - len(E)) == 1 else "s"))
-    return E, psi
 
 
 def discard_unconfined(x, structure, E, psi, threshold=0.8):
@@ -216,20 +204,3 @@ def potentials_to_wavefunctions_energies(x, Ve, me, Vhh, mhh, Vlh, mlh, num_eige
     }
 
 
-def graph(x, Ve, me, Vhh, mhh, Vlh, mlh, **kwargs):
-    defaults = {
-        "edit": lambda x, y: (x * 1e9, y / q),
-        "xlabel": "Depth (nm)",
-        "ylabel": "Energy (eV)",
-    }
-    defaults.update(kwargs)
-    data = []
-
-    normalise_psi = lambda p: p * q * 5e-6
-
-    data.append(GraphData(x, Ve, color="black", linewidth=2))
-    data.append(GraphData(x, Vlh, color="black", linewidth=2, dashes=[1, 1]))
-    data.append(GraphData(x, Vhh, color="black", linewidth=2))
-
-    g = Graph(data, **defaults)
-    return g

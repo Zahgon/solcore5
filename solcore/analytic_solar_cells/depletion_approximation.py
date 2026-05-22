@@ -481,24 +481,12 @@ def get_J_sc_diffusion(xa, xb, g, D, L, y0, S, wl, ph, side="top"):
     def A(x):
         return np.interp(x, zz, g_vs_z) / D + y0 / L**2
 
-    def fun(x, y):
-        out1 = y[1]
-        out2 = y[0] / L**2 - A(x)
-        return np.vstack((out1, out2))
 
     if side == "top":
 
-        def bc(ya, yb):
-            left = ya[1] - S / D * (ya[0] - y0)
-            right = yb[0] - y0
-            return np.array([left, right])
 
     else:
 
-        def bc(ya, yb):
-            left = ya[0] - y0
-            right = yb[1] + S / D * (yb[0] - y0)
-            return np.array([left, right])
 
     guess = y0 * np.ones((2, zz.size))
     guess[1] = np.zeros_like(guess[0])
@@ -534,15 +522,7 @@ def _conv_exp_top(x, xa, xb, g, L, phoD):
     :param L: Diffusion length.
     :param phoD: Light spectrum divided by the diffusion constant D.
     """
-    xc = (xa - x) / L
-    xv = np.array(
-        [
-            xa + xb - x,
-        ]
-    )
-    Pkern = -np.exp(xc)
-    Gx = g(xv) * phoD
-    return Pkern * Gx
+    pass
 
 
 def _conv_exp_bottom(x, xa, g, L, phoD):
@@ -558,15 +538,7 @@ def _conv_exp_bottom(x, xa, g, L, phoD):
     :param L: Diffusion length.
     :param phoD: Light spectrum divided by the diffusion constant D.
     """
-    xc = (xa - x) / L
-    xv = np.array(
-        [
-            x,
-        ]
-    )
-    Pkern = np.exp(xc)
-    Gx = g(xv) * phoD
-    return Pkern * Gx
+    pass
 
 
 def _conv_green_top(x, xa, xb, g, L, phoD, crvel):
@@ -583,16 +555,7 @@ def _conv_green_top(x, xa, xb, g, L, phoD, crvel):
     :param crvel: Coefficient computed as S / D * L, with S the surface recombination
          velocity.
     """
-    xc = (xb - x) / L
-    xv = np.array(
-        [
-            xa + xb - x,
-        ]
-    )
-    Pkern = np.cosh(xc) + crvel * np.sinh(xc)
-    Gx = g(xv) * phoD
-
-    return Pkern * Gx
+    pass
 
 
 def _conv_green_bottom(x, xb, g, L, phoD, crvel):
@@ -608,15 +571,7 @@ def _conv_green_bottom(x, xb, g, L, phoD, crvel):
     :param crvel: Coefficient computed as S / D * L, with S the surface recombination
         velocity.
     """
-    xc = (xb - x) / L
-    xv = np.array(
-        [
-            x,
-        ]
-    )
-    Pkern = np.cosh(xc) - crvel * np.sinh(xc)
-    Gx = g(xv) * phoD
-    return Pkern * Gx
+    pass
 
 
 def get_J_sc_diffusion_green(xa, xb, g, D, L, S, ph, side="top"):
@@ -894,44 +849,13 @@ def get_J_sc_diffusion_vs_WL(xa, xb, g, D, L, y0, S, wl, ph, side="top"):
             # generation and n0/p0 term in differential equation
             # (eq. 6.15 & 6.20 in Jenny Nelson, Physics of Solar Cells)
 
-            def fun(x, y):
-                # differential equation (eq. 6.15 & 6.20 in Jenny Nelson,
-                # Physics of Solar Cells)
-                # solve_bvp solves equation of form:
-                # dy / dx = f(x, y, p), a <= x <= b
-                # in this case y = [n or p, dn/dx or dp/dx]
-                # y[0] = carrier concentration (n or p)
-                # y[1] = carrier concentration gradient (dn/dx or dp/dx)
-                out1 = y[1]  # by definition! dy/dx = dy/dx
-
-                out2 = y[0] / L**2 - A(x)
-                # actually solving the differential equation (6.15 & 6.20)
-
-                return np.vstack((out1, out2))
 
             # boundary conditions for solve_bvp:
             if side == "top":
 
-                def bc(ya, yb):
-                    left = ya[1] - S / D * (ya[0] - y0)
-                    # eq. 6.18 - b.c. at front of junction (surface recombination)
-
-                    right = yb[0] - y0
-                    # eq. 6.17 - b.c. edge of depletion region, top half of junction
-                    # added - y0 (generally very small so makes almost no difference)
-                    return np.array([left, right])
 
             else:
 
-                def bc(ya, yb):
-                    left = ya[0] - y0
-                    # eq. 6.21 - b.c. edge of depletion region, bottom half of junction
-                    # added - y0 (generally very small so makes almost no difference)
-
-                    right = yb[1] + S / D * (yb[0] - y0)
-                    # eq. 6.22 - b.c. at back of junction (surface recombination)
-                    # changed sign! Current is going the other way
-                    return np.array([left, right])
 
             guess = y0 * np.ones((2, zz.size))
             guess[1] = np.zeros_like(guess[0])

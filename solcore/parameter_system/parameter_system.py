@@ -12,25 +12,8 @@ from solcore import siUnits
 from solcore.source_managed_class import SourceManagedClass
 
 
-def safe_cacher(maxsize):
-    def safewrap(uncached):
-        cached = lru_cache(maxsize=maxsize)(uncached)
-
-        def mucked_up_func(*arg, **kwarg):
-            try:
-                return cached(*arg, **kwarg)
-            except:
-                return uncached(*arg, **kwarg)
-
-        mucked_up_func.cache_clear = cached.cache_clear
-        return mucked_up_func
-
-    return safewrap
 
 
-def grouper(iterable, n, fillvalue=None):
-    args = [iter(iterable)] * n
-    return itertools.zip_longest(*args, fillvalue=fillvalue)  # python2: izip_longest
 
 
 def bow(parent_0_value, parent_1_value, bowing_parameter, x):
@@ -77,12 +60,6 @@ class ParameterSystem(SourceManagedClass):
 
         relevant_parameters = others
 
-        def tryget(p, alternative):
-            try:
-                result = self.get_parameter(material, p, verbose=verbose, **relevant_parameters)
-                return result
-            except ValueError:
-                return alternative
 
         calculation_environment = {
             "get": lambda p: self.get_parameter(material, p, verbose=verbose, **relevant_parameters),

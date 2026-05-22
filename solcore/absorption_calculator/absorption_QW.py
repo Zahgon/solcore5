@@ -38,11 +38,7 @@ def exciton_bohr_radius(me, mh, eps):
     :param eps: dielectic constant (units: SI)
     :return: Exciton Borh radius
     """
-
-    science_reference("Definition of the exciton bohr radius for a quantum well.",
-                      "S. L. Chuang, Physics of Optoelectonic Devices, Second Edition, p.554, Table 13.1")
-    mr = me * mh / (me + mh)  # reduced effective mass
-    return hbar ** 2 / mr * (4 * np.pi * eps / q ** 2)
+    pass
 
 
 def alpha_c_hh_TE(E, z, E_e, E_hh, psi_e, psi_hh, well_width, me, mhh, Ep, nr):

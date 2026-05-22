@@ -174,57 +174,14 @@ class EllipsometryFitter:
         :param v: An array with the new values of the variables.
         :return: None
         """
-        k = 0
-        for i, layer in enumerate(self.vars):
-            # Loop over the layers
-            if len(layer) > 0:
-                model = 0
-                for j, param in enumerate(layer):
-                    # Loop over the parameterts of the layer
-                    if param == 'width':
-                        self.stack.widths[i] = v[k]
-                        k += 1
-                    # Parameters of the DielectricModel of the layer
-                    elif param == 'e_inf':
-                        self.stack.models[i].e_inf = v[k]
-                        k += 1
-                    elif param == 'e_gap':
-                        self.stack.models[i].e_gap = v[k]
-                        k += 1
-                    else:
-                        for val in param:
-                            # Loop over the parameters of each oscillator within the DielectricModel
-                            self.stack.models[i][model].__dict__[val] = v[k]
-                            k += 1
-                        model += 1
+        pass
 
     def get_variables(self) -> List[float]:
         """ Provides a list with the current values of the free variables.
 
         :return: The values of the free variables, in the order they appear in self.vars.
         """
-        out = []
-
-        for i, layer in enumerate(self.vars):
-            # Loop over the layers
-            if len(layer) > 0:
-                model = 0
-                for j, param in enumerate(layer):
-                    # Loop over the parameterts of the layer
-                    if param == 'width':
-                        out.append(self.stack.widths[i])
-                    # Parameters of the DielectricModel of the layer
-                    elif param == 'e_inf':
-                        out.append(self.stack.models[i].e_inf)
-                    elif param == 'e_gap':
-                        out.append(self.stack.models[i].e_gap)
-                    else:
-                        for val in param:
-                            # Loop over the parameters of each oscillator within the DielectricModel
-                            out.append(self.stack.models[i][model].__dict__[val])
-                        model += 1
-
-        return out
+        pass
 
     def set_range(self, wavelength_range: List[float]) -> None:
         """ Set the wavelengths in which to make the ellipsometry calculations. Ideally, it should be dense enought to
@@ -248,33 +205,7 @@ class EllipsometryFitter:
         :param v: The free variables to update.
         :return: The mean-squared error between the experimental data and the modelled one
         """
-        assert self.range is not None, 'Error: A wavelength range must be defined before calculating the MSE'
-
-        if v is not None:
-            self.update_variables(v)
-            num_var = len(v)
-        else:
-            num_var = 0
-
-        out = 0.
-        elements = 0.
-
-        mod_data = calculate_ellipsometry(self.stack, self.range, angle=self.data.angles)
-
-        for i, ang in enumerate(self.data.angles):
-            new_wl = self.data.data[ang][0] * 1000.
-            elements += len(new_wl)
-            psi = np.interp(new_wl, self.range, mod_data['psi'][:, i])
-            delta = np.interp(new_wl, self.range, mod_data['Delta'][:, i])
-
-            p = (self.data.data[ang][1] - psi) / self.data.data[ang][1]
-            d = (self.data.data[ang][3] - delta) / self.data.data[ang][4]
-
-            out += np.sum(p ** 2 + d ** 2)
-
-        out = np.sqrt(1. / (2 * elements - num_var) * out)
-
-        return np.array(out)
+        pass
 
     def fit(self, show: bool = True) -> None:
         """ Calculate the best fit of the model to the data by minimising the mean-squared error using as free varaibles
@@ -284,18 +215,7 @@ class EllipsometryFitter:
         :param show: If the result of the fit must be printed.
         :return:
         """
-
-        guess = np.array(self.get_variables())
-
-        def fun(x):
-            return self.mse(x)
-
-        self.fit_information = minimize(fun, guess, method='BFGS', options={'gtol': 1e-02, 'disp': True})
-        self.calculate_uncertainties()
-        self.update_variables(self.fit_information['x'])
-
-        if show:
-            print(self.fit_information)
+        pass
 
     def calculate_uncertainties(self) -> None:
         """ Calculates the uncertainties in the calculated optimum parameters. For that, it uses the inverse of the
@@ -315,16 +235,7 @@ class EllipsometryFitter:
 
         :return: None
         """
-
-        C = self.fit_information['hess_inv']
-        MSE = self.fit_information['fun']
-
-        self.errors = 1.65 * np.sqrt(MSE * np.diag(C))
-        self.correlations = np.zeros_like(C)
-
-        for i in range(len(C[0])):
-            for j in range(len(C[0])):
-                self.correlations[i, j] = C[i, j] / (np.sqrt(C[i, i]) * np.sqrt(C[j, j]))
+        pass
 
     def plot(self, log: bool = True) -> None:
         """ Plots the expeirmental and the modelled data.

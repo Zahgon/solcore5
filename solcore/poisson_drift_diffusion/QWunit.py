@@ -371,41 +371,7 @@ class QWunit(Structure):
         :param alpha_params:
         :return: A dictionary with the output of the Schrodinger solver.
         """
-        print('Solving QW properties...')
-
-        self.solve(calculate_absorption=calculate_absorption, wavelengths=wavelengths,
-                   T=self.T, periodic=periodic, filter_strength=filter_strength, blur=blur,
-                   blurmode=blurmode, mode=mode, use_Adachi=use_Adachi, alpha_params=alpha_params)
-
-        for i in range(len(self)):
-            self[i].material.band_gap = self[i].eff_band_gap
-            self[i].material.electron_affinity = self[i].eff_electron_affinity
-            self[i].material.ni = np.sqrt(
-                self[i].material.Nc * self[i].material.Nv * np.exp(-self[i].eff_band_gap / (kb * self.T)))
-
-        # Finally, we re-build a list of layers with the effective properties
-        new_QW = []
-        for i in range(len(self)):
-            # We recover the composition and thickness
-            layer_mat = self[i].material
-            width = self[i].width
-
-            # In the end, we convert the absorption coefficient in extinction coefficient
-            kk = self[i].material.absorption * self.wl / 4 / np.pi
-            layer_mat.k = interp1d(self.wl, kk, bounds_error=False, fill_value=(0, 0))
-
-            # And the radiative recombination parameter
-            inter = lambda E: 1.0 / layer_mat.ni ** 2 * 2 * pi / (h ** 3 * c ** 2) * layer_mat.n(
-                1240e-9 / (E / q)) ** 2 * layer_mat.alphaE(E) * np.exp(-E / (kb * self.T)) * E ** 2
-            Br = -np.trapezoid(np.nan_to_num(inter(1240e-9 / self.wl * q)), 1240e-9 / self.wl * q)
-            layer_mat.radiative_recombination = Br
-
-            # And add the layer to the list of layers
-            new_QW.append(Layer(width=width, material=layer_mat))
-
-        # As the QW might be actually a MQW, we repeat this as many times as needed
-        new_QW = self.repeat * new_QW
-        return new_QW
+        pass
 
 
 # ------

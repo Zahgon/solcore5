@@ -65,8 +65,3 @@ class PDE(DE):
             if self.pool is not None:
                 self.pool.terminate()
 
-    def evaluate_denormalized(self, PD):
-        if self.pool is not None:
-            return list(self.pool.map(self.fobj, PD, chunksize=self.chunksize))
-        else:
-            return super().evaluate_denormalized(PD)

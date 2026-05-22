@@ -175,39 +175,7 @@ class MaterialSystem(metaclass=Singleton):
                     wl, k = self.data.load_k()
                     self.k_data = np.vstack((wl * 1e-9, k))
 
-            def n_interpolated(self, x):
-                assert len(self.composition) <= 1, "Can't interpolate 2d spectra yet"
 
-                try:
-                    self.load_n_data()
-                except:
-                    print('Material "{}" does not have n-data defined. Returning "ones"'.format(self.material_string))
-                    return np.ones_like(x)
-
-                if len(self.composition) == 0:
-                    y = np.interp(x, self.n_data[0], self.n_data[1])
-                else:
-                    wl, y, trash = self.data.load_composition(Lambda=x * 1e9,
-                                                              **{self.composition[0]: self.main_fraction * 100})
-
-                return y
-
-            def k_interpolated(self, x):
-                assert len(self.composition) <= 1, "Can't interpolate 2d spectra yet"
-
-                try:
-                    self.load_k_data()
-                except:
-                    print('Material "{}" does not have k-data defined. Returning "zeroes"'.format(self.material_string))
-                    return np.zeros_like(x)
-
-                if len(self.composition) == 0:
-                    y = np.interp(x, self.k_data[0], self.k_data[1])
-                else:
-                    wl, trash, y = self.data.load_composition(Lambda=x * 1e9,
-                                                              **{self.composition[0]: self.main_fraction * 100})
-
-                return y
 
         SpecificMaterial.__name__ = name + '_sopra'
 
@@ -241,31 +209,7 @@ class MaterialSystem(metaclass=Singleton):
                     wl, k = nkdb_load_k(name)
                     self.k_data = np.vstack((wl * 1e-6, k))
 
-            def n_interpolated(self, x):
-                assert len(self.composition) <= 1, "Can't interpolate 2d spectra yet"
 
-                try:
-                    self.load_n_data()
-                except:
-                    print('Material "{}" does not have n-data defined. Returning "ones"'.format(self.material_string))
-                    return np.ones_like(x)
-
-                y = np.interp(x, self.n_data[0], self.n_data[1])
-
-                return y
-
-            def k_interpolated(self, x):
-                assert len(self.composition) <= 1, "Can't interpolate 2d spectra yet"
-
-                try:
-                    self.load_k_data()
-                except:
-                    print('Material "{}" does not have k-data defined. Returning "zeroes"'.format(self.material_string))
-                    return np.zeros_like(x)
-
-                y = np.interp(x, self.k_data[0], self.k_data[1])
-
-                return y
 
         SpecificMaterial.__name__ = name + '_nk'
 
@@ -373,46 +317,7 @@ class BaseMaterial:
         else:
             self.k_data, self.k_critical_points = critical_point_interpolate.load_data_from_directory(self.k_path)
 
-    def n_interpolated(self, x):
-        assert len(self.composition) <= 1, "Can't interpolate 2d spectra yet"
 
-        try:
-            self.load_n_data()
-        except:
-            print('Material "{}" does not have n-data defined. Returning "ones"'.format(self.material_string))
-            return np.ones_like(x)
-
-        if len(self.composition) == 0:
-            y = np.interp(x, self.n_data[0], self.n_data[1])
-        else:
-            x, y, self.critical_points_n = critical_point_interpolate.critical_point_interpolate(
-                self.n_data,
-                self.n_critical_points,
-                self.main_fraction,
-                x
-            )
-
-        return y
-
-    def k_interpolated(self, x):
-        assert len(self.composition) <= 1, "Can't interpolate 2d spectra yet"
-
-        try:
-            self.load_k_data()
-        except:
-            print('Material "{}" does not have k-data defined. Returning "zeros"'.format(self.material_string))
-            return np.zeros_like(x)
-
-        if len(self.composition) == 0:
-            y = np.interp(x, self.k_data[0], self.k_data[1])
-        else:
-            x, y, self.critical_points_k = critical_point_interpolate.critical_point_interpolate(
-                self.k_data,
-                self.k_critical_points,
-                self.main_fraction,
-                x
-            )
-        return y
 
     def get(self, parameter):
         return getattr(self, parameter)
@@ -423,32 +328,8 @@ class BaseMaterial:
     def alphaE(self, energy):
         return self.alpha(h * c / energy)
 
-    def latex_string(self):
-        s = self.material_string
-        for element in self.composition:
-            if self.__dict__[element] != 0:
-                s = s.replace(element, "{}_{{{:.3f}}}").format(element, self.__dict__[element])
-            else:
-                s = s.replace(element, "")
-        return "$\mathrm{{{}}}$".format(s)
 
-    def plain_string(self):
-        s = self.material_string
-        for element in self.composition:
-            if self.__dict__[element] != 0:
-                s = s.replace(element, "{}{:.3f}").format(element, self.__dict__[element])
-            else:
-                s = s.replace(element, "")
-        return "{}".format(s)
 
-    def html_string(self):
-        s = self.material_string
-        for element in self.composition:
-            if self.__dict__[element] != 0:
-                s = s.replace(element, "{}<sub>{:.3f}</sub>").format(element, self.__dict__[element])
-            else:
-                s = s.replace(element, "")
-        return "{}".format(s)
 
     def __repr__(self):
         parameters = ["{}={}".format(key, getattr(self, key)) for key in self.key_parameters]

@@ -40,15 +40,7 @@ def assemble_qw_structure(repeats, well, bulk_l_top, bulk_l_bottom, barrier, wel
 
 def vary_well_widths(structure, fraction=0.5, region_sought="well"):
     """Returns an array of indices which correspond to the region that are quantum wells in the structure."""
-    depth = 0
-
-    for i, (layer, label) in enumerate(zip(structure, structure.labels)):
-        if label != region_sought:
-            continue
-
-        layer.width *= (1 + (2 * random() - 1) * fraction)
-        print(layer.width)
-    return structure
+    pass
 
 
 def locate_regions(x, structure, region_sought="well"):
@@ -70,16 +62,6 @@ def well_regions(x, structure):
     return locate_regions(x, structure, "well")
 
 
-def text_render(structure, resolution=100):
-    x = np.linspace(0, structure.width(), resolution)
-    bulk = locate_regions(x, structure, "bulk")
-    barrier = set(locate_regions(x, structure, "barrier")) | set(locate_regions(x, structure, "half barrier"))
-    interlayer = locate_regions(x, structure, "interlayer")
-    well = locate_regions(x, structure, "well")
-
-    chars = ["―" if i in bulk else "_" if i in well else "-" if i in interlayer else "‾" if i in barrier else "?" for i
-             in range(resolution)]
-    return ("".join(chars))
 
 
 def structure_to_potentials(structure, step_size=None, minimum_step_size=0, smallest_feature_steps=20,

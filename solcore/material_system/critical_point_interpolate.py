@@ -145,15 +145,6 @@ if __name__ == "__main__":
     markers, = plt.plot(crit[0] * 1e9, crit[1], "+", label="result", color="red", linewidth=2, markersize=10)
 
 
-    def animate(i):
-        f = i / 100
-        resultx, resulty, crit = critical_point_interpolate(data, critical_points, f, nm * 1e-9)
-        # crit = crit.transpose()
-        lines.set_ydata(resulty)
-        # markers.set_ydata(crit[1])
-        # markers.set_xdata(crit[0]*1e9)
-        fig.canvas.get_tk_widget().update()  # process events
-        return lines  # , markers
 
 
     anim = animation.FuncAnimation(fig, animate, init_func=None,

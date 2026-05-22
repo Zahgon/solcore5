@@ -37,12 +37,6 @@ def np_cache(function):
         array = np.array(hashable_array)
         return function(array)
 
-    @wraps(function)
-    def wrapper(array):
-        if isinstance(array, Hashable):
-            return function(array)
-        else:
-            return cached_wrapper(tuple(array))
 
     # copy lru_cache attributes over too
     wrapper.cache_info = cached_wrapper.cache_info
@@ -226,7 +220,7 @@ class OptiStack(object):
         :param wl: Wavelength of the light in nm.
         :return: The k value at each wavelength... set to zero.
         """
-        return 0.0
+        pass
 
     def add_layers(self, layers):
         """Generic function to add layers to the OptiStack. Internally, it calls
@@ -271,19 +265,7 @@ class OptiStack(object):
         :param idx: Index of the layer to remove
         :return: None
         """
-        if idx >= self.num_layers:
-            print(
-                "Error when removing layers. idx must be: 0 <= idx <= {}.".format(
-                    self.num_layers - 1
-                )
-            )
-            return
-
-        self.widths.pop(idx)
-        self.models.pop(idx)
-        self.n_data.pop(idx)
-        self.k_data.pop(idx)
-        self.num_layers -= 1
+        pass
 
     def swap_layers(self, idx1, idx2):
         """Swaps two layers in the OptiStack.
@@ -292,33 +274,14 @@ class OptiStack(object):
         :param idx2: The index of the other.
         :return: None
         """
-        if idx1 >= self.num_layers or idx2 >= self.num_layers:
-            print(
-                "Error when removing layers. idx must be: 0 <= idx1, idx2 <= {}.".
-                format(self.num_layers - 1)
-            )
-            return
-
-        self.widths[idx1], self.widths[idx2] = self.widths[idx2], self.widths[idx1]
-        self.models[idx1], self.models[idx2] = self.models[idx2], self.models[idx1]
-        self.n_data[idx1], self.n_data[idx2] = self.n_data[idx2], self.n_data[idx1]
-        self.k_data[idx1], self.k_data[idx2] = self.k_data[idx2], self.k_data[idx1]
+        pass
 
     def set_widths(self, widths):
         """Changes the widths of the layers in the stack.
 
         :param: widths: a list or array of widths, length equal to the number of layers
         :return: None"""
-
-        if type(widths) is np.ndarray:
-            widths = widths.tolist()
-
-        assert len(widths) == self.num_layers, (
-            "Error: The list of widths must have as many elements (now {}) as the "
-            "number of layers (now {}).".format(len(widths), self.num_layers)
-        )
-
-        self.widths = widths
+        pass
 
     def _add_solcore_layer(self, layer):
         """Adds a Solcore layer to the end (bottom) of the stack, extracting its

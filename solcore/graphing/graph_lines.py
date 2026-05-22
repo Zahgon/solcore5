@@ -28,20 +28,7 @@ class GraphData_Base(object):
     def draw(self, axis, figure=None):
         raise NotImplementedError("Subclasses must define the draw method")
 
-    @property
-    def data(self):
-        if hasattr(self, "edit"):
-            if len(self._data) == 2:
-                return self.edit(*self._data)
-            if len(self._data) == 3:
-                x, y1 = self.edit(self._data[0], self._data[1])
-                x, y2 = self.edit(self._data[0], self._data[2])
-                return numpy.array((x, y1, y2))
-        return self._data
 
-    @data.setter
-    def data(self, new_value):
-        self._data = new_value
         # def legend_entry(self):
         #     return self.line_format["legend"]
 

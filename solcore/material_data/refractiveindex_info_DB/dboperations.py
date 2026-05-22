@@ -37,20 +37,7 @@ class Database:
         self.create_database_from_folder(outputfolder, interpolation_points=interpolation_points)
         pass
 
-    def check_url_version(self):
-        print(_riiurl)
 
-    def search_custom(self, sqlquery):
-        conn = sqlite3.connect(self.db_path)
-        c = conn.cursor()
-        c.execute(sqlquery)
-        results = c.fetchall()
-        if len(results) == 0:
-            print("No results found.")
-        else:
-            print(len(results), "results found.")
-        conn.close()
-        return results
 
     def search_pages(self, term="", exact=False):
         conn = sqlite3.connect(self.db_path)
@@ -75,68 +62,9 @@ class Database:
         conn.close()
         # return results
 
-    def search_id(self, pageid):
-        info = self._get_page_info(pageid)
-        if info is None:
-            print("PageID not found.")
-        else:
-            print("\t".join(info.keys()))
-            print("\t".join(map(str, info.values())))
 
-    def search_n(self, n, delta_n):
-        print("*Search n =", n, "delta_n =", delta_n)
-        conn = sqlite3.connect(self.db_path)
-        c = conn.cursor()
-        interval = [n - delta_n, n + delta_n]
-        c.execute('''select r.pageid,shelf,book,page,r.wave,r.refindex
-                    from refractiveindex r join pages p on r.pageid = p.pageid
-                    where refindex between ? and ? ''', interval)
-        results = c.fetchall()
-        if len(results) == 0:
-            print("No results found.")
-        else:
-            print(len(results), "results found.")
-            print("pageid|shelf|book|page|wavelength|n")
-            for r in results:
-                print(r)
-        conn.close()
 
-    def search_k(self, k, delta_k):
-        print("*Search k =", k, "delta_k =", delta_k)
-        conn = sqlite3.connect(self.db_path)
-        c = conn.cursor()
-        interval = [k - delta_k, k + delta_k]
-        c.execute('''select e.pageid,shelf,book,page,e.wave,e.coeff
-                    from extcoeff e join pages p on e.pageid = p.pageid
-                    where coeff between ? and ?''', interval)
-        results = c.fetchall()
-        if len(results) == 0:
-            print("No results found.")
-        else:
-            print(len(results), "results found.")
-            print("pageid|shelf|book|page|wavelength|k")
-            for r in results:
-                print(r)
-        conn.close()
 
-    def search_nk(self, n, delta_n, k, delta_k):
-        print("*Search n =", n, "delta_n =", delta_n, "k =", k, "delta_k =", delta_k)
-        conn = sqlite3.connect(self.db_path)
-        c = conn.cursor()
-        interval = [n - delta_n, n + delta_n, k - delta_k, k + delta_k]
-        c.execute('''select r.pageid, shelf, book, page, r.wave, r.refindex, e.coeff
-                    from refractiveindex r join extcoeff e on r.pageid = e.pageid and r.wave = e.wave
-                    join pages p on r.pageid = p.pageid
-                    where refindex between ? and ? and coeff between ? and ?''', interval)
-        results = c.fetchall()
-        if len(results) == 0:
-            print("No results found.")
-        else:
-            print(len(results), "results found.")
-            print("pageid|shelf|book|page|wavelength|n|k")
-            for r in results:
-                print(r)
-        conn.close()
 
     def get_material(self, pageid):
         pagedata = self._get_page_info(pageid)
@@ -192,19 +120,6 @@ class Database:
             return None
         return np.array(k)
 
-    def get_material_csv(self, pageid, output="", folder=""):
-        mat = self.get_material(pageid)
-        if mat is None:
-            print("PageID not found.")
-            return None
-        matInfo = mat.get_page_info()
-        # print(matInfo)
-        if output == "":
-            output = ",".join([str(matInfo['pageid']), matInfo['shelf'], matInfo['book'],
-                               matInfo['page']]) + ".csv"
-        if folder != "":
-            output = folder + os.sep + output
-        mat.to_csv(output)
 
     def get_material_txt(self, pageid, output="", folder=""):
         mat = self.get_material(pageid)
@@ -224,11 +139,6 @@ class Database:
 
         mat.to_txt(output)
 
-    def get_material_csv_all(self, outputfolder):
-        allids = self._get_all_pageids()
-        for id in allids:
-            print("Processing", id)
-            self.get_material_csv(pageid=id, output="", folder=outputfolder)
 
     def _get_pages_columns(self):
         conn = sqlite3.connect(self.db_path)
@@ -257,17 +167,6 @@ class Database:
             conn.close()
             return data
 
-    def _get_all_pageids(self):
-        conn = sqlite3.connect(self.db_path)
-        c = conn.cursor()
-        c.execute('SELECT pageid FROM pages')
-        results = c.fetchall()
-        if len(results) == 0:
-            conn.close()
-            return None
-        else:
-            pageids = [row[0] for row in results]
-            return pageids
 
     @staticmethod
     def DownloadRIIzip(outputfolder="", riiurl=_riiurl):
@@ -319,9 +218,6 @@ def extract_entry_list(db_path):
     return entries
 
 
-def print_pretty_entry_list(entries):
-    for e in entries:
-        print(",".join([e.id, e.shelf.shelf, e.book.book, e.page.page]))
 
 
 def pretty_entry(entry):

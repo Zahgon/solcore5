@@ -75,10 +75,6 @@ def generic_register(
             f"{reason_to_exclude}"
         )
 
-    def wrap(func: signature) -> signature:
-        if reason_to_exclude is None:
-            registry[name] = func
-        return func
 
     return wrap
 

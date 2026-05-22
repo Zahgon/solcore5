@@ -259,12 +259,7 @@ def update_epsilon(S, stack_OS, shape_mats_OS, wl):
     :param wl: wavelength in nm
     :return: the S4 simulation object with updated parameters
     """
-    for i1 in range(len(stack_OS.get_widths())):
-        S.SetMaterial('layer_' + str(i1 + 1), stack_OS.get_indices(wl)[i1] ** 2)
-    for i1 in range(len(shape_mats_OS.widths)):  # initialise the materials needed for all the shapes in S4
-        S.SetMaterial('shape_mat_' + str(i1 + 1), shape_mats_OS.get_indices(wl)[i1 + 1] ** 2)
-
-    return S
+    pass
 
 def calculate_absorption_profile_rcwa(structure, size, orders, wavelength, rat_output_A,
                                       z_limit=None, steps_size=2, dist=None, theta=0, phi=0, pol='u', incidence=None,

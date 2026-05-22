@@ -232,13 +232,6 @@ class LightSource:
             sigma2 = options["linewidth"] ** 2
             center = options["center"]
 
-            def output(x):
-                out = (
-                    power
-                    / np.sqrt(2 * np.pi * sigma2)
-                    * np.exp(-(x - center) ** 2 / 2 / sigma2)
-                )
-                return out
 
             self.x_internal = np.arange(
                 center - 5 * options["linewidth"],
@@ -277,17 +270,6 @@ class LightSource:
                 entendue = 1
                 options["entendue"] = 1
 
-            def BB(x):
-                x = x * 1e-9
-                out = (
-                    2
-                    * entendue
-                    * h
-                    * c ** 2
-                    / x ** 5
-                    / (np.exp(h * c / (x * kb * T)) - 1)
-                )
-                return out * 1e-9
 
             wl_max = 2.897_772_9e6 / T
             self.x_internal = np.arange(0, wl_max * 10, wl_max / 100)
@@ -447,14 +429,7 @@ class LightSource:
 
 def register_conversion_function(fun: Callable):
     """Registers a view method that will trigger an event. """
-
-    @wraps(fun)
-    def wrapper(*args, **kwargs):
-        return fun(*args, **kwargs)
-
-    REGISTERED_CONVERTERS[fun.__name__] = wrapper
-
-    return wrapper
+    pass
 
 
 @register_conversion_function
@@ -467,7 +442,7 @@ def power_density_per_nm(spectrum: Callable[[np.ndarray], np.ndarray], x: np.nda
     :param x: Array with the wavelengths (in nm)
     :return: The spectrum in the chosen units.
     """
-    return spectrum(x)
+    pass
 
 
 @register_conversion_function
@@ -480,7 +455,7 @@ def photon_flux_per_nm(spectrum: Callable[[np.ndarray], np.ndarray], x: np.ndarr
     :param x: Array with the wavelengths (in nm)
     :return: The spectrum in the chosen units.
     """
-    return spectrum(x) / (c * h * 1e9 / x)
+    pass
 
 
 @register_conversion_function
@@ -493,7 +468,7 @@ def power_density_per_m(spectrum: Callable[[np.ndarray], np.ndarray], x: np.ndar
     :param x: Array with the wavelengths (in m)
     :return: The spectrum in the chosen units.
     """
-    return spectrum(x * 1e9) * 1e9
+    pass
 
 
 @register_conversion_function
@@ -506,7 +481,7 @@ def photon_flux_per_m(spectrum: Callable[[np.ndarray], np.ndarray], x: np.ndarra
     :param x: Array with the wavelengths (in m)
     :return: The spectrum in the chosen units.
     """
-    return spectrum(x * 1e9) / (c * h / x) * 1e9
+    pass
 
 
 @register_conversion_function
@@ -519,10 +494,7 @@ def power_density_per_ev(spectrum: Callable[[np.ndarray], np.ndarray], x: np.nda
     :param x: Array with the energies (in eV)
     :return: The spectrum in the chosen units.
     """
-    wavelength = eVnm(x)[::-1]
-    output = spectrum(wavelength)
-    _, output = spectral_conversion_nm_ev(wavelength, output)
-    return output
+    pass
 
 
 @register_conversion_function
@@ -535,10 +507,7 @@ def photon_flux_per_ev(spectrum: Callable[[np.ndarray], np.ndarray], x: np.ndarr
     :param x: Array with the energies (in eV)
     :return: The spectrum in the chosen units.
     """
-    wavelength = eVnm(x)[::-1]
-    output = spectrum(wavelength)
-    _, output = spectral_conversion_nm_ev(wavelength, output)
-    return output / (q * x)
+    pass
 
 
 @register_conversion_function
@@ -553,10 +522,7 @@ def power_density_per_joule(
     :param x: Array with the energies (in J)
     :return: The spectrum in the chosen units.
     """
-    wavelength = nmJ(x)[::-1]
-    output = spectrum(wavelength)
-    _, output = spectral_conversion_nm_ev(wavelength, output)
-    return output / q
+    pass
 
 
 @register_conversion_function
@@ -569,10 +535,7 @@ def photon_flux_per_joule(spectrum: Callable[[np.ndarray], np.ndarray], x: np.nd
     :param x: Array with the energies (in J)
     :return: The spectrum in the chosen units.
     """
-    wavelength = nmJ(x)[::-1]
-    output = spectrum(wavelength)
-    _, output = spectral_conversion_nm_ev(wavelength, output)
-    return output / (q * x)
+    pass
 
 
 @register_conversion_function
@@ -585,10 +548,7 @@ def power_density_per_hz(spectrum: Callable[[np.ndarray], np.ndarray], x: np.nda
     :param x: Array with the frequencies (in hz)
     :return: The spectrum in the chosen units.
     """
-    wavelength = nmHz(x)[::-1]
-    output = spectrum(wavelength)
-    _, output = spectral_conversion_nm_hz(wavelength, output)
-    return output
+    pass
 
 
 @register_conversion_function
@@ -601,7 +561,4 @@ def photon_flux_per_hz(spectrum: Callable[[np.ndarray], np.ndarray], x: np.ndarr
     :param x: Array with the frequencies (in hz)
     :return: The spectrum in the chosen units.
     """
-    wavelength = nmHz(x)[::-1]
-    output = spectrum(wavelength)
-    frequency, output = spectral_conversion_nm_hz(wavelength, output)
-    return output / (h * frequency)
+    pass

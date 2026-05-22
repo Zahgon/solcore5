@@ -452,13 +452,7 @@ def calculate_J01(Eg_in_eV, T, n):
     :param n: Refractive index of the material
     :return: The reverse saturation current J01
     """
-    Eg = Eg_in_eV * q
-    Term1 = 2 * np.pi * n ** 2 * q / (4 * np.pi ** 3 * hbar ** 3 * c ** 2)
-    Term2 = kb * T * np.exp(-Eg / (kb * T))
-    Term3 = Eg ** 2 + (2 * Eg * kb * T) + (2 * kb ** 2 * T ** 2)
-
-    J01 = Term1 * Term2 * Term3
-    return J01
+    pass
 
 
 def calculate_J02_from_Voc(J01, Jsc, Voc, T, R_shunt=1e15):
@@ -472,11 +466,7 @@ def calculate_J02_from_Voc(J01, Jsc, Voc, T, R_shunt=1e15):
     :param R_shunt: Shunt resistance (default = 1e15)
     :return: The reverse saturation current J02
     """
-    Term1 = Jsc - J01 * (np.exp(q * Voc / (kb * T)) - 1) - Voc / R_shunt
-    Term2 = np.exp(q * Voc / (2 * kb * T)) - 1
-
-    J02 = Term1 / Term2
-    return J02
+    pass
 
 
 def calculate_J02_from_rad_eff(J01, radiative_efficiency, V, T, R_shunt=1e15):
@@ -490,21 +480,9 @@ def calculate_J02_from_rad_eff(J01, radiative_efficiency, V, T, R_shunt=1e15):
     :param R_shunt: Shunt resistance (default = 1e15)
     :return:
     """
-
-    Term1 = J01 * (np.exp(q * V / (kb * T)) - 1)
-    Term2 = 1 / radiative_efficiency - 1
-    Term3 = np.exp(q * V / (2 * kb * T)) - 1
-
-    J02 = (Term1 * Term2 + V / R_shunt) / Term3
-
-    return J02
+    pass
 
 
-def calculate_j02_from_J01_Jsc_reference_radiative_efficiency(J01, Jsc_ref, radiative_efficiency, T):
-    Voc_reference = (kb * T / q) * np.log((Jsc_ref * radiative_efficiency / J01) + 1)
-    J02 = (Jsc_ref - (radiative_efficiency * Jsc_ref)) / (np.exp(q * Voc_reference / (2 * kb * T)) - 1)
-
-    return J02
 
 
 def update_j0(junctions, T, Tref):
@@ -516,12 +494,4 @@ def update_j0(junctions, T, Tref):
     :param Tref: Working temperature
     :return: List of junctions with their saturation currents updated for the new temperatures
     """
-    kB = kb / q
-
-    for junc in junctions:
-        assert hasattr(junc, 'Eg'), 'ERROR: The bandgap for each junction (Eg) must be provided if the working ' \
-                                    'temperature (T) is different that the reference temperature (Tref). '
-        junc.j01 = junc.j01 * (T / Tref) ** 3 * np.exp(-junc.Eg / kB * (1 / T - 1 / Tref))
-        junc.j02 = junc.j02 * (T / Tref) ** (5. / 3.) * np.exp(-0.5 * junc.Eg / kB * (1 / T - 1 / Tref))
-
-    return junctions
+    pass

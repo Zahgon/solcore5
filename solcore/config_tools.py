@@ -84,8 +84,7 @@ class SolcoreConfig:
         :param name: New value
         :return: None
         """
-        for c in self._observers[section]:
-            c(source=source, value=value)
+        pass
 
     def __getitem__(self, item):
         """Gets an item from Solcore's configuration."""
@@ -125,17 +124,7 @@ class SolcoreConfig:
         :param name: The name of the source.
         :return: None
         """
-        if name in self._default_data.options(section):
-            print(
-                f"Source {name} is a default Solcore source. "
-                "It can not be removed and will be disabled instead."
-            )
-            self[section, name] = ""
-        else:
-            self._user_data.remove_option(section, name)
-            self._save_user_config()
-
-        print(f"{section}:{name} source removed!")
+        pass
 
     def restore_default_source(self, section: str, name: str) -> None:
         """ Restores the default value of a source, assuming the source has a
@@ -145,16 +134,7 @@ class SolcoreConfig:
         :param name: The name of the source.
         :return: None
         """
-        if name not in self._default_data.options(section):
-            options = self._default_data.options(section)
-            print(
-                f"There is no default value for {section} source: {name}. Available "
-                f"default {section} sources are: {options}"
-            )
-            return
-
-        self[section, name] = self._default_data[section][name]
-        print(f"Default Solcore value for {section} source {name} has been restored!")
+        pass
 
     def restore_defaults(self) -> None:
         """Restores all the default values without touching user additions.
@@ -226,11 +206,7 @@ class SolcoreConfig:
         be a ConfigParser formatted file.
         :return: The path to the source or a list of available sources
         """
-        if name is None:
-            return self.sources("Units")
-        if location is not None:
-            self["Units", name] = str(location)
-        return self["Units", name]
+        pass
 
     def parameters(
         self, name: Optional[str] = None, location: Optional[Union[Path, str]] = None
@@ -304,14 +280,7 @@ def save_user_config() -> None:
 
     :return: None
     """
-    warn(
-        "Deprecated: this function is deprecated and will be removed in the future."
-        "Use solcore.config.save_user_config instead.",
-        FutureWarning,
-    )
-    from . import config
-
-    config._save_user_config()
+    pass
 
 
 def remove_source(section: str, name: str) -> None:
@@ -323,14 +292,7 @@ def remove_source(section: str, name: str) -> None:
     :param name: The name of the source.
     :return: None
     """
-    warn(
-        "Deprecated: this function is deprecated and will be removed in the future."
-        "Use solcore.config.remove_source instead.",
-        FutureWarning,
-    )
-    from . import config
-
-    config.remove_source(section=section, name=name)
+    pass
 
 
 def add_source(section: str, name: str, location: Union[Path, str]) -> None:
@@ -360,14 +322,7 @@ def restore_default_source(section: str, name: str) -> None:
     :param name: The name of the source.
     :return: None
     """
-    warn(
-        "Deprecated: this function is deprecated and will be removed in the future."
-        "Use solcore.config.restore_default_source instead.",
-        FutureWarning,
-    )
-    from . import config
-
-    config.restore_default_source(section=section, name=name)
+    pass
 
 
 def add_units_source(name: str, location: str) -> None:
@@ -378,14 +333,7 @@ def add_units_source(name: str, location: str) -> None:
     The source must be a ConfigParser formatted file.
     :return: None
     """
-    warn(
-        "Deprecated: this function is deprecated and will be removed in the future."
-        "Use solcore.config.units instead.",
-        FutureWarning,
-    )
-    from . import config
-
-    config.units(name, location=location)
+    pass
 
 
 def add_parameters_source(name: str, location: str) -> None:
@@ -396,14 +344,7 @@ def add_parameters_source(name: str, location: str) -> None:
     The source must be a ConfigParser formatted file.
     :return: None
     """
-    warn(
-        "Deprecated: this function is deprecated and will be removed in the future."
-        "Use solcore.config.parameters instead.",
-        FutureWarning,
-    )
-    from . import config
-
-    config.parameters(name, location=location)
+    pass
 
 
 def add_materials_source(name: str, location: str) -> None:
@@ -414,14 +355,7 @@ def add_materials_source(name: str, location: str) -> None:
     data of the material. See the the Material System in the manual for more information.
     :return: None
     """
-    warn(
-        "Deprecated: this function is deprecated and will be removed in the future."
-        "Use solcore.config.materials instead.",
-        FutureWarning,
-    )
-    from . import config
-
-    config.materials(name, location=location)
+    pass
 
 
 def remove_units_source(name: str) -> None:
@@ -430,14 +364,7 @@ def remove_units_source(name: str) -> None:
     :param name: The name of the source.
     :return: None
     """
-    warn(
-        "Deprecated: this function is deprecated and will be removed in the future."
-        "Use solcore.config.remove_source instead.",
-        FutureWarning,
-    )
-    from . import config
-
-    config.remove_source("Units", name)
+    pass
 
 
 def remove_parameters_source(name: str) -> None:
@@ -446,14 +373,7 @@ def remove_parameters_source(name: str) -> None:
     :param name: The name of the source.
     :return: None
     """
-    warn(
-        "Deprecated: this function is deprecated and will be removed in the future."
-        "Use solcore.config.remove_source instead.",
-        FutureWarning,
-    )
-    from . import config
-
-    config.remove_source("Parameters", name)
+    pass
 
 
 def remove_materials_source(name: str) -> None:
@@ -462,14 +382,7 @@ def remove_materials_source(name: str) -> None:
     :param name: The name of the source.
     :return: None
     """
-    warn(
-        "Deprecated: this function is deprecated and will be removed in the future."
-        "Use solcore.config.remove_source instead.",
-        FutureWarning,
-    )
-    from . import config
-
-    config.remove_source("Materials", name)
+    pass
 
 
 def restore_default_units_source(name: str) -> None:
@@ -478,14 +391,7 @@ def restore_default_units_source(name: str) -> None:
     :param name: The name of the source.
     :return: None
     """
-    warn(
-        "Deprecated: this function is deprecated and will be removed in the future."
-        "Use solcore.config.restore_default_source instead.",
-        FutureWarning,
-    )
-    from . import config
-
-    config.restore_default_source("Units", name)
+    pass
 
 
 def restore_default_parameters_source(name: str) -> None:
@@ -494,14 +400,7 @@ def restore_default_parameters_source(name: str) -> None:
     :param name: The name of the source.
     :return: None
     """
-    warn(
-        "Deprecated: this function is deprecated and will be removed in the future."
-        "Use solcore.config.restore_default_source instead.",
-        FutureWarning,
-    )
-    from . import config
-
-    config.restore_default_source("Parameters", name)
+    pass
 
 
 def restore_default_materials_source(name: str) -> None:
@@ -510,14 +409,7 @@ def restore_default_materials_source(name: str) -> None:
     :param name: The name of the source.
     :return: None
     """
-    warn(
-        "Deprecated: this function is deprecated and will be removed in the future."
-        "Use solcore.config.restore_default_source instead.",
-        FutureWarning,
-    )
-    from . import config
-
-    config.restore_default_source("Materials", name)
+    pass
 
 
 def welcome_message(show: bool) -> None:
@@ -558,14 +450,7 @@ def set_location_of_spice(location: Union[Path, str]) -> None:
     :param location: The location of the spice executable.
     :return: None
     """
-    warn(
-        "Deprecated: this function is deprecated and will be removed in the future."
-        "Use solcore.config.set_location_of_spice instead.",
-        FutureWarning,
-    )
-    from . import config
-
-    config.set_location_of_spice(location)
+    pass
 
 
 def set_location_of_smarts(location: Union[Path, str]) -> None:
@@ -574,14 +459,7 @@ def set_location_of_smarts(location: Union[Path, str]) -> None:
     :param location: The location of the SMARTS distribution.
     :return: None
     """
-    warn(
-        "Deprecated: this function is deprecated and will be removed in the future."
-        "Use solcore.config.set_location_of_smarts instead.",
-        FutureWarning,
-    )
-    from . import config
-
-    config.set_location_of_smarts(location)
+    pass
 
 
 def get_current_config() -> None:
@@ -589,14 +467,7 @@ def get_current_config() -> None:
 
     :return: None
     """
-    warn(
-        "Deprecated: this function is deprecated and will be removed in the future."
-        "Use print(solcore.config) instead.",
-        FutureWarning,
-    )
-    from . import config
-
-    print(config)
+    pass
 
 
 def check_user_config() -> None:
@@ -604,11 +475,4 @@ def check_user_config() -> None:
 
     :return: None
     """
-    warn(
-        "Deprecated: this function is deprecated and will be removed in the future."
-        "Use solcore.config.check_user_config instead.",
-        FutureWarning,
-    )
-    from . import config
-
-    config.check_user_config()
+    pass

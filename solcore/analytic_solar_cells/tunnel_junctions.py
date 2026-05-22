@@ -117,59 +117,8 @@ def external_tunnel_junction(junction, options):
     junction.vi = vi
 
 
-def example_resistive_tunnel_junction(show=True):
-    from solcore.structure import TunnelJunction
-    from solcore.solar_cell_solver import default_options
-    import matplotlib.pyplot as plt
-
-    # Parametric tunnel example
-    my_tunnel = TunnelJunction(R=0.05)
-    resistive_tunnel_junction(my_tunnel, default_options)
-
-    if show:
-        v = my_tunnel.voltage
-
-        plt.plot(v, my_tunnel.current, 'k', linewidth=2, label='Total')
-
-        plt.legend(fontsize=12)
-        plt.ylim(0, 1.5)
-        plt.xlim(0, 1)
-        plt.ylabel('Current Density(A/$m^2$)', fontsize=12)
-        plt.xlabel('Voltage(V)', fontsize=12)
-        plt.tick_params(labelsize=12)
-        plt.tight_layout()
-        plt.show()
-
-    return my_tunnel
 
 
-def example_parametric_tunnel_junction(show=True):
-    from solcore.structure import TunnelJunction
-    from solcore.solar_cell_solver import default_options
-    import matplotlib.pyplot as plt
-
-    # Parametric tunnel example
-    my_tunnel = TunnelJunction(v_peak=0.1, j_peak=1, v_valley=0.5, j_valley=0.1, prefactor=10, j01=1e-11)
-    parametric_tunnel_junction(my_tunnel, default_options)
-
-    if show:
-        v = my_tunnel.voltage
-
-        plt.plot(v, my_tunnel.tunnel_current(v), 'r--', label='Tunnel')
-        plt.plot(v, my_tunnel.excess_current(v), 'g--', label='Excess')
-        plt.plot(v, my_tunnel.diffusion_current(v), 'b--', label='Diffusion')
-        plt.plot(v, my_tunnel.current, 'k', linewidth=2, label='Total')
-
-        plt.legend(fontsize=12)
-        plt.ylim(0, 1.5)
-        plt.xlim(0, 1)
-        plt.ylabel('Current Density(A/$m^2$)', fontsize=12)
-        plt.xlabel('Voltage(V)', fontsize=12)
-        plt.tick_params(labelsize=12)
-        plt.tight_layout()
-        plt.show()
-
-    return my_tunnel
 
 
 if __name__ == '__main__':
